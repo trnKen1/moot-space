@@ -172,3 +172,31 @@ gallery and Django endpoints are parked unless a later decision pulls them in. T
 spike decides between Supabase Realtime and Django Channels, which also answers the chat-delivery
 question in `architecture.md`.
 **Supersedes:** the phase structure in the pre-2026-11-09 `plan.md` (no earlier entry here).
+
+## 2026-12-17 — Prototype in Flutter now (`apps/mobile`), tested on iPhone through the web build
+**Decision:** MootSpace is a mobile-first app with extra features on desktop, so the prototype
+moves to Flutter now, in `apps/mobile` (`@moot-space/mobile`), instead of first proving it as an
+installable Vue web app and choosing the stack in January (Claude's recommendation). `apps/web` is
+frozen, not deleted. Login/auth is skipped while prototyping, and data stays on the device. The
+test phone is an iPhone and the dev machine is Windows, which can't build iOS apps (that needs a
+Mac with Xcode). So the loop is: develop in Chrome or as a Windows desktop app, and test on the
+iPhone through the Flutter web build served over HTTPS from Vercel (the camera needs HTTPS).
+**Why:** Flutter was already the plan for mobile from earlier design discussions, and building the
+prototype in it means the proof of concept is already in the stack the app is meant to ship in, so
+January isn't spent rebuilding it. One Dart codebase covers the phone layout (portrait), the
+desktop layout (landscape) and later the native iOS app. The web build avoids needing a Mac or the
+$99/year Apple Developer Program before there's something worth showing.
+**Consequence:** Dart and Flutter are new to learn on top of the Dec 31 deadline, and the
+2026-12-31 demo will most likely run in Safari, not as an installed app. Safari can behave
+differently from native (first load is slower, and text input and scrolling can differ), so check
+whether a bug is the web build before blaming the code. Native-only features (saving to Photos, a
+real installed app for testers) wait for a native iOS build: a cloud Mac build service (e.g.
+Codemagic) to TestFlight, planned for January once the prototype is worth testing with others.
+CI gets a third toolchain job (Flutter, pinned by the exact `environment.flutter` version in
+`pubspec.yaml`), and `turbo.json` passes `LOCALAPPDATA`/`APPDATA`/`PUB_CACHE` through to tasks
+because turbo's strict env mode hid them from Flutter on Windows. The workspace's build script is
+`build:web`, not `build`, so the root build and Vercel don't need the Flutter SDK. Supabase comes
+back through `supabase_flutter` when login does. The Dec 31 "real people can sign up" goal and
+Option A's real-profiles slice move to January.
+**Supersedes:** the 2026-11-09 entry's "native mobile is parked" (this pulls it in), and its
+Week 2–6 slice order. The weekly plan in the vault is to be redrawn around the prototype screens.
