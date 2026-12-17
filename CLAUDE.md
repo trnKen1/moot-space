@@ -7,6 +7,14 @@ A social/chat app. Turborepo monorepo, npm workspaces: `apps/*`, `services/*`, `
   Supabase (`@supabase/supabase-js`) as the backend-as-a-service. Routes: Feed (`/`), Profile
   (`/profile`), Chat (`/chat`), Auth (`/auth`) — all but Auth are route-guarded on
   `authStore.isAuthenticated`.
+- `apps/mobile` — Flutter app (`@moot-space/mobile`, Dart package `moot_space`), added 2026-12-17
+  as the mobile-first prototype; it's where new feature work goes (`apps/web` is frozen until the
+  January stack decision). Login/auth is skipped while prototyping. Targets: web (how it's tested on
+  an iPhone, since this Windows machine can't build iOS), Windows desktop, and iOS (later, via a
+  cloud Mac build). Its `package.json` only exists so turbo can run `flutter analyze` /
+  `flutter test`; dependencies live in `pubspec.yaml`, whose exact `environment.flutter` pin is the
+  version CI installs. It has `build:web` rather than `build`, so the root `npm run build` doesn't
+  need Flutter. Local SDK: `%USERPROFILE%\develop\flutter`.
 - `services/*` — custom backend services, one workspace per service, named
   `@moot-space/service-<name>` (e.g. `service-auth`, `service-chat`).
   - `service-api` (Django) — added 2026-09-04, ahead of the usual "stand up a service only when
@@ -33,11 +41,14 @@ A social/chat app. Turborepo monorepo, npm workspaces: `apps/*`, `services/*`, `
 - `npx turbo run dev --filter=@moot-space/service-api` — runs the Django dev server standalone
   (not wired into the default `npm run dev` yet — add `--filter` or a combined script when you
   want both running together)
+- `npx turbo run dev --filter=@moot-space/mobile` — runs the Flutter app in Chrome (or
+  `flutter run -d windows` in `apps/mobile` for the desktop build)
 - CI (`.github/workflows/main-ci.yml` → `reusable-ci.yml`) splits by toolchain: a Node matrix job
-  (22.x/24.x) runs `npx turbo run lint|test:unit --filter='!@moot-space/service-api'`, and a
-  separate Python job sets up Python + `requirements-dev.txt` and runs those same tasks for
-  `service-api`. It calls `npx turbo` directly rather than the root npm scripts because the root
-  `test:unit` script ends in `--`, so anything npm appends goes to vitest instead of turbo.
+  (22.x/24.x) runs `npx turbo run lint|test:unit` excluding `@moot-space/service-api` and
+  `@moot-space/mobile`; a Python job sets up Python + `requirements-dev.txt` and runs those same
+  tasks for `service-api`; a Flutter job does the same for `mobile`. It calls `npx turbo` directly
+  rather than the root npm scripts because the root `test:unit` script ends in `--`, so anything
+  npm appends goes to vitest instead of turbo.
 
 ## Conventions
 - Vue 3 `<script setup>` SFCs, no Options API for new components.
