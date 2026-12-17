@@ -70,18 +70,25 @@ Split between the repo and Obsidian (as of 2026-09-04):
   when you make it, not after.
 - `docs/architecture-audit.md` also stays in this repo — a dated (2026-08-14) architecture/risk
   pass, not living memory like the two above. Useful background, not something to keep updated.
-- `plan.md` and `todo.md` **moved to the Obsidian vault** (its local path is in
-  `.vibe-wise/project-map.md`, which is gitignored). `plan.md` is the weekly-slice
-  roadmap to 2026-12-31; `todo.md` holds only the current week. Day-to-day planning, in
-  `20 Software/Social App Design/` in the `obsd-claude` vault, alongside this project's design
-  research. Keep their checkboxes in sync with what actually got done; they're persistent memory
-  across sessions, not a one-time snapshot. Note: only resolvable on this machine, since the
-  vault isn't part of this git repo.
+- **The task board is GitHub Project #2** (https://github.com/users/trnKen1/projects/2, linked
+  to this repo), as of 2026-12-17. It's the only checklist: one issue per box, sub-issues for
+  pieces, and fields for Status (Backlog / This week / In progress / In review / Done /
+  Parked: January), **Assistance** and **Week**. Merged PRs with `Closes #N` move their card to
+  Done. `gh` needs the `project` scope to read or edit it. Todoist is for Ken's personal habits
+  only, not project tasks.
+- `plan.md` lives in the Obsidian vault (its local path is in `.vibe-wise/project-map.md`,
+  which is gitignored), in `20 Software/Social App Design/` alongside the design research. Since
+  2026-12-17 it's **narrative only**: goal, the blocks to Dec 31 and why, the cut line, the
+  **Revisit** list and the weekly log. No checkboxes; don't add any. `todo.md` there is retired
+  and points at the board's *This week* column. Note: the vault is only resolvable on this
+  machine, since it isn't part of this git repo.
 
 ## Learning-first workflow (agreed 2026-11-09)
 Ken is building this to learn it, on a deadline: a deployed MVP by 2026-12-31 that he can
-explain and change himself. The week-by-week plan is `plan.md` in the vault (see below). Every
-box in it carries an **assistance level**; check the tag before helping, and don't go past it.
+explain and change himself (since 2026-12-17: a Flutter prototype he can demo on his iPhone;
+sign-ups move to January). The plan is `plan.md` in the vault and the boxes are cards on the
+GitHub Project board (see above). Every card carries an **assistance level** in its
+*Assistance* field; check it before helping, and don't go past it.
 
 | Tag | Ken | Claude |
 |---|---|---|
@@ -99,8 +106,9 @@ box in it carries an **assistance level**; check the tag before helping, and don
   If he does, add the topic to the plan's **Revisit** list.
 - **Explain-back:** after `Pair`/`Generate` help, have him explain the code or change one thing
   in it himself before merging.
-- **Ship like a team:** a branch per box → PR with an *AI assistance* note (what he asked, at
-  which level, what was generated) → CI green → merge → tick the box in `plan.md`.
+- **Ship like a team:** a branch per card → PR with `Closes #N` and an *AI assistance* note
+  (what he asked, at which level, what was generated) → CI green → merge (the card moves to
+  Done).
 - No tag on the task (ad-hoc question, unplanned fix)? Ask which level he wants. Default `Hint`.
 - VibeWise learn mode is also active (`.vibe-wise/`); this section sets the levels it works within.
 
@@ -116,8 +124,8 @@ box in it carries an **assistance level**; check the tag before helping, and don
 - **Review the plan before it executes.** Don't let a plan run unattended across the whole
   monorepo — check in after each independently-verifiable step (e.g. after the store change,
   before the view change).
-- **Design research, plan.md, and todo.md all live in Obsidian**, not this repo:
+- **Design research and plan.md live in Obsidian**, not this repo:
   `20 Software/Social App Design` in the `obsd-claude` vault has the layout prototypes and
-  behavioral analysis (Orbit) that this app's Feed/Discover-style UI is drawing from, plus the
-  current plan/todo checklists (see "Working memory files" above). Check there before
-  redesigning a layout from scratch or starting a new work session.
+  behavioral analysis (Orbit) that this app's design draws from, plus the narrative plan (see
+  "Working memory files" above). Check there and on the board before redesigning a layout from
+  scratch or starting a new work session.
