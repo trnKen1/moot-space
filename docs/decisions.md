@@ -176,7 +176,7 @@ question in `architecture.md`.
 ## 2026-12-17 — Prototype in Flutter now (`apps/mobile`), tested on iPhone through the web build
 **Decision:** MootSpace is a mobile-first app with extra features on desktop, so the prototype
 moves to Flutter now, in `apps/mobile` (`@moot-space/mobile`), instead of first proving it as an
-installable Vue web app and choosing the stack in January (Claude's recommendation). `apps/web` is
+installable Vue web app and choosing the stack in January. `apps/web` is
 frozen, not deleted. Login/auth is skipped while prototyping, and data stays on the device. The
 test phone is an iPhone and the dev machine is Windows, which can't build iOS apps (that needs a
 Mac with Xcode). So the loop is: develop in Chrome or as a Windows desktop app, and test on the
