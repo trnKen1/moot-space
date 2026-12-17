@@ -34,13 +34,13 @@ jobs:
       # Turborepo is called directly rather than through the root npm scripts:
       # the root `test:unit` script ends in `--`, so anything npm appends is
       # forwarded to vitest instead of turbo, leaving nowhere to put --filter.
-      # The negated filter means "every workspace except the Python one", so a
-      # second JS workspace is picked up here without editing this file.
+      # The negated filters mean "every workspace except the Python and Flutter
+      # ones", so a second JS workspace is picked up here without editing this file.
       - name: Run linter
-        run: npx turbo run lint --filter='!@moot-space/service-api'
+        run: npx turbo run lint --filter='!@moot-space/service-api' --filter='!@moot-space/mobile'
 
       - name: Run unit tests
-        run: npx turbo run test:unit --filter='!@moot-space/service-api' -- --run # The --run flag makes vitest exit after running
+        run: npx turbo run test:unit --filter='!@moot-space/service-api' --filter='!@moot-space/mobile' -- --run # The --run flag makes vitest exit after running
 
   # services/service-api is Django, so it needs a Python toolchain rather than
   # the Node matrix above. It still runs through Turborepo and the workspace's
@@ -75,3 +75,36 @@ jobs:
 
       - name: Run linter and unit tests
         run: npx turbo run lint test:unit --filter=@moot-space/service-api
+
+  # apps/mobile is Flutter (Dart), so like service-api it gets its own toolchain
+  # job and still runs through Turborepo and its package.json scripts
+  # (flutter analyze / flutter test). The Flutter version comes from the exact
+  # `environment.flutter` pin in apps/mobile/pubspec.yaml.
+  flutter:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: apps/mobile/pubspec.yaml
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          cache: 'npm'
+
+      - name: Install Node dependencies
+        run: npm ci # for Turborepo itself
+
+      - name: Install Dart dependencies
+        run: flutter pub get
+        working-directory: apps/mobile
+
+      - name: Run analyzer and unit tests
+        run: npx turbo run lint test:unit --filter=@moot-space/mobile
