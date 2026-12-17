@@ -1,0 +1,12 @@
+{
+  "name": "@moot-space/mobile",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Flutter app (mobile-first prototype). This file only lets Turborepo run Flutter's own tools; dependencies live in pubspec.yaml.",
+  "scripts": {
+    "dev": "flutter run -d chrome",
+    "build:web": "flutter build web",
+    "lint": "flutter analyze",
+    "test:unit": "flutter test"
+  }
+}

@@ -1,5 +1,6 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalPassThroughEnv": ["LOCALAPPDATA", "APPDATA", "PUB_CACHE"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
