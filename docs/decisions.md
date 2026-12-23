@@ -200,3 +200,17 @@ back through `supabase_flutter` when login does. The Dec 31 "real people can sig
 Option A's real-profiles slice move to January.
 **Supersedes:** the 2026-11-09 entry's "native mobile is parked" (this pulls it in), and its
 Week 2–6 slice order. The weekly plan in the vault is to be redrawn around the prototype screens.
+
+## 2026-12-23 — You move around the earth; it doesn't spin
+**Decision:** Dragging the home globe moves the viewer around a still earth, with the sun fixed in
+one place (Ken's choice, over the earth spinning in place with the eclipse always behind it). The
+eclipse shows only when the sun lines up behind the earth. The globe is drawn by a small fragment
+shader (`apps/mobile/shaders/globe.frag`) that wraps a flat 2:1 map around a ball, not by a 3D
+package. It lives on a test screen (`lib/main_globe.dart`) until the painted map exists.
+**Why:** With the sun and earth both still, the bright side always faces the sun, so light and
+shadow can be painted into the map by hand instead of computed. One shader is enough for one ball
+and avoids a heavy dependency in the iPhone web build.
+**Consequence:** The earth can't also spin by itself, or its painted light would point the wrong
+way. Space has to slide as you move, or it looks like the earth is spinning. Two pieces of art are
+needed: an earth map with the bright side in the middle, and a space picture whose left and right
+edges join. Card #7 ("one-finger drag rotates the globe") now means this.
