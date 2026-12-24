@@ -7,6 +7,7 @@
 
 uniform vec2 uSize;     // the square the globe is drawn in, in pixels
 uniform float uAngle;   // how far around you've moved, in radians
+uniform float uTilt;    // how far up you've moved, in radians
 uniform sampler2D uMap; // the middle of the map faces the sun
 
 out vec4 fragColor;
@@ -25,8 +26,13 @@ void main() {
   // the surface bulges towards you here.
   float z = sqrt(max(0.0, 1.0 - fromCentre * fromCentre));
 
+  // Moving up tips the ball towards you. That turns y and z into each other and
+  // leaves x alone. (y points down here, so the north pole is at y = -1.)
+  float y = p.y * cos(uTilt) - z * sin(uTilt);
+  z = p.y * sin(uTilt) + z * cos(uTilt);
+
   float longitude = atan(p.x, z) + uAngle;
-  float latitude = asin(clamp(p.y, -1.0, 1.0));
+  float latitude = asin(clamp(y, -1.0, 1.0));
 
   vec2 onMap = vec2(fract(longitude / (2.0 * PI)), latitude / PI + 0.5);
   fragColor = texture(uMap, onMap) * inside;

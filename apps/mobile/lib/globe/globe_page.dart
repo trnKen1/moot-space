@@ -20,6 +20,9 @@ class _GlobePageState extends State<GlobePage> {
   /// Starts a quarter turn from the eclipse, lit from the right.
   double _angle = math.pi / 2;
 
+  /// Starts level with the equator.
+  double _tilt = 0;
+
   final ui.Image _map = placeholderEarthMap();
   ui.FragmentShader? _shader;
   Object? _shaderError;
@@ -62,12 +65,13 @@ class _GlobePageState extends State<GlobePage> {
 
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onHorizontalDragUpdate: (drag) => setState(() {
+            onPanUpdate: (drag) => setState(() {
               _angle = angleAfterDrag(
                 _angle,
                 dx: drag.delta.dx,
                 radius: radius,
               );
+              _tilt = tiltAfterDrag(_tilt, dy: drag.delta.dy, radius: radius);
             }),
             // Back to front: space, sun, earth.
             child: Stack(
@@ -95,6 +99,7 @@ class _GlobePageState extends State<GlobePage> {
                           shader: shader,
                           map: _map,
                           angle: _angle,
+                          tilt: _tilt,
                         ),
                       ),
                     ),
@@ -118,19 +123,22 @@ class _GlobePageState extends State<GlobePage> {
     );
   }
 
-  /// Ken's space picture, repeated sideways to fill the screen as it slides.
+  /// Ken's space picture, repeated sideways to fill the screen as it slides,
+  /// and half as tall again as the screen so it can slide up and down.
   /// The joins show until there's a version whose left and right edges match.
   List<Widget> _space(Size screen) {
-    final tileWidth = screen.height * 1848 / 1056;
+    final tileHeight = screen.height * 1.5;
+    final tileWidth = tileHeight * 1848 / 1056;
     final shift = spaceShift(_angle, tileWidth: tileWidth);
+    final top = spaceTop(_tilt, spareHeight: tileHeight - screen.height);
 
     return [
       for (var x = shift - tileWidth; x < screen.width; x += tileWidth)
         Positioned(
           left: x,
-          top: 0,
+          top: top,
           width: tileWidth,
-          height: screen.height,
+          height: tileHeight,
           child: Image.asset(
             'assets/home/space.webp',
             fit: BoxFit.fill,
@@ -142,9 +150,10 @@ class _GlobePageState extends State<GlobePage> {
 
   String _readout(SunView sun) {
     final degrees = (_angle * 180 / math.pi).round() % 360;
+    final up = (_tilt * 180 / math.pi).round();
     return 'Test screen: drag to move around\n'
-        'angle $degrees°   sun x ${sun.x.toStringAsFixed(2)}   '
-        'glow ${sun.glow.toStringAsFixed(2)}';
+        'angle $degrees°   up $up°\n'
+        'sun x ${sun.x.toStringAsFixed(2)}   glow ${sun.glow.toStringAsFixed(2)}';
   }
 }
 

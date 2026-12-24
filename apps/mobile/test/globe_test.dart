@@ -20,16 +20,30 @@ ui.Image dayNightMap() {
   return recorder.endRecording().toImageSync(200, 100);
 }
 
-/// Draws the globe seen from [angle] and returns a way to read its colours,
-/// with x and y running from -1 to 1 across the globe.
-Future<Color Function(double x, double y)> drawGlobe(double angle) async {
+/// A map that is white above the equator and black below it.
+ui.Image northSouthMap() {
+  final recorder = ui.PictureRecorder();
+  Canvas(recorder)
+    ..drawRect(const Rect.fromLTWH(0, 0, 200, 100), Paint()..color = black)
+    ..drawRect(const Rect.fromLTWH(0, 0, 200, 50), Paint()..color = white);
+  return recorder.endRecording().toImageSync(200, 100);
+}
+
+/// Draws the globe seen from [angle] and [tilt], and returns a way to read its
+/// colours, with x and y running from -1 to 1 across the globe.
+Future<Color Function(double x, double y)> drawGlobe(
+  double angle, {
+  double tilt = 0,
+  ui.Image? map,
+}) async {
   const size = 100;
   final program = await ui.FragmentProgram.fromAsset(globeShaderAsset);
   final recorder = ui.PictureRecorder();
   GlobePainter(
     shader: program.fragmentShader(),
-    map: dayNightMap(),
+    map: map ?? dayNightMap(),
     angle: angle,
+    tilt: tilt,
   ).paint(Canvas(recorder), const Size.square(100));
   final image = await recorder.endRecording().toImage(size, size);
   final bytes = (await image.toByteData())!;
@@ -78,6 +92,42 @@ void main() {
       expect(colorAt(-0.9, -0.9).a, 0);
       expect(colorAt(0.9, 0.9).a, 0);
     });
+
+    testWidgets('shows the north at the top when you are level with it', (
+      tester,
+    ) async {
+      final colorAt = (await tester.runAsync(
+        () => drawGlobe(0, map: northSouthMap()),
+      ))!;
+
+      expect(colorAt(0.3, -0.5), white);
+      expect(colorAt(0.3, 0.5), black);
+    });
+
+    testWidgets('shows only the north from above, only the south from below', (
+      tester,
+    ) async {
+      final above = (await tester.runAsync(
+        () => drawGlobe(0, tilt: maxTilt, map: northSouthMap()),
+      ))!;
+      final below = (await tester.runAsync(
+        () => drawGlobe(0, tilt: -maxTilt, map: northSouthMap()),
+      ))!;
+
+      for (final y in [-0.7, 0.0, 0.7]) {
+        expect(above(0.3, y), white, reason: 'above, at $y');
+        expect(below(0.3, y), black, reason: 'below, at $y');
+      }
+    });
+
+    testWidgets('stays lit from the right while you move up', (tester) async {
+      final colorAt = (await tester.runAsync(
+        () => drawGlobe(math.pi / 2, tilt: 0.8),
+      ))!;
+
+      expect(colorAt(-0.5, 0.3), black);
+      expect(colorAt(0.5, 0.3), white);
+    });
   });
 
   group('moving around it', () {
@@ -88,9 +138,29 @@ void main() {
       expect(angleAfterDrag(1, dx: 50, radius: 50), closeTo(0, 1e-9));
     });
 
+    test('dragging down moves you up, following your finger', () {
+      expect(tiltAfterDrag(0.5, dy: 50, radius: 100), closeTo(1, 1e-9));
+      expect(tiltAfterDrag(0.5, dy: -50, radius: 100), closeTo(0, 1e-9));
+    });
+
+    test('you stop at the top and bottom instead of going over', () {
+      expect(tiltAfterDrag(0, dy: 9999, radius: 100), maxTilt);
+      expect(tiltAfterDrag(0, dy: -9999, radius: 100), -maxTilt);
+    });
+
     test('space slides the opposite way to the globe', () {
       // Moving right: the globe's surface slides left, far away things right.
       expect(spaceShift(0.1, tileWidth: 1000), greaterThan(0));
+      // Moving up: the surface slides down, far away things up.
+      expect(
+        spaceTop(0.1, spareHeight: 100),
+        lessThan(spaceTop(0, spareHeight: 100)),
+      );
+    });
+
+    test('space always covers the screen from top to bottom', () {
+      expect(spaceTop(-maxTilt, spareHeight: 100), closeTo(0, 1e-9));
+      expect(spaceTop(maxTilt, spareHeight: 100), closeTo(-100, 1e-9));
     });
 
     test('space is back where it started after a full turn', () {
@@ -111,6 +181,19 @@ void main() {
       await tester.pump();
 
       expect(find.textContaining('90°'), findsNothing);
+    });
+
+    testWidgets('one diagonal drag moves you both ways at once', (
+      tester,
+    ) async {
+      await tester.pumpWidget(const MaterialApp(home: GlobePage()));
+      expect(find.textContaining('angle 90°   up 0°'), findsOneWidget);
+
+      await tester.drag(find.byType(GlobePage), const Offset(-120, 120));
+      await tester.pump();
+
+      expect(find.textContaining('angle 90°'), findsNothing);
+      expect(find.textContaining('up 0°'), findsNothing);
     });
   });
 }

@@ -214,3 +214,6 @@ and avoids a heavy dependency in the iPhone web build.
 way. Space has to slide as you move, or it looks like the earth is spinning. Two pieces of art are
 needed: an earth map with the bright side in the middle, and a space picture whose left and right
 edges join. Card #7 ("one-finger drag rotates the globe") now means this.
+**Update, same day:** After trying it on his iPhone, Ken asked for dragging in every direction, not
+just sideways. You can now move up and down too, stopping above each pole so you never end up upside
+down (Claude's default, not yet Ken's decision). The sun still only follows sideways movement.
