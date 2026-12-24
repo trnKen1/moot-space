@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "ignoreCommand": "[ -n \"$VERCEL_GIT_PREVIOUS_SHA\" ] && git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" HEAD -- . || exit 1",
+  "installCommand": "bash scripts/vercel-install.sh",
+  "buildCommand": "$HOME/flutter/bin/flutter build web --release",
+  "outputDirectory": "build/web"
+}

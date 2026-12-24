@@ -6,6 +6,7 @@ moot-space is a Turborepo monorepo using npm workspaces across three namespaces:
 ```
 apps/          # deployable applications
   web/          # @moot-space/web — Vue 3 + Vite frontend
+  mobile/       # @moot-space/mobile — Flutter app, deployed as a web build (see its README)
 services/      # backend services
   service-api/  # @moot-space/service-api — Django, scaffold only, see below
 packages/      # shared code (empty — no second consumer yet)
