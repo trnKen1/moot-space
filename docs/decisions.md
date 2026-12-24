@@ -200,3 +200,12 @@ back through `supabase_flutter` when login does. The Dec 31 "real people can sig
 Option A's real-profiles slice move to January.
 **Supersedes:** the 2026-11-09 entry's "native mobile is parked" (this pulls it in), and its
 Week 2–6 slice order. The weekly plan in the vault is to be redrawn around the prototype screens.
+
+## 2026-12-24 — `apps/mobile` deploys through its own Vercel project, building Flutter on Vercel
+**Decision:** a second Vercel project, `moot-space-mobile`, has `apps/mobile` as its root directory.
+`apps/mobile/vercel.json` installs the Flutter version pinned in `pubspec.yaml`, runs
+`flutter build web`, and serves `build/web`. `moot-space-web` keeps building the Vue app.
+**Why:** a Vercel project builds one root directory, so sharing one would mean replacing the Vue
+deploy. Building on Vercel gives every pull request a preview link without storing a deploy token
+in GitHub, which building in GitHub Actions and uploading would need. The cost is downloading the
+SDK on each build, so builds are skipped when `apps/mobile` hasn't changed.
